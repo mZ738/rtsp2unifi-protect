@@ -1,8 +1,29 @@
 {
   "feed": "https://community.ui.com/rss/releases/UniFi-Protect/aada5f38-35d4-4525-9235-b14bd320e4d0",
   "pattern": "third[- ]?party|onvif",
-  "checked": "2026-10-22T20:23:22.081Z",
+  "checked": "2026-12-15T01:36:23.679Z",
   "items": [
+    {
+      "title": "UniFi Protect Application 7.4.114",
+      "link": "https://community.ui.com/releases/UniFi-Protect-Application-7-4-114/1ddcd89e-4ac4-4de9-a224-574532cad2ab",
+      "published": "Thu, 03 Dec 2026 15:29:28 GMT",
+      "matches": [
+        "Fixed an issue where third-party cameras could lose audio after reconnecting.",
+        "Fixed an issue where event thumbnails could be missing for third-party cameras in some cases.",
+        "Fixed an issue where unsupported Shutter Exposure settings were displayed for third-party cameras paired with AI Port.",
+        "Fixed an issue where some third-party cameras could lose their low-quality streams."
+      ]
+    },
+    {
+      "title": "UniFi Protect Application 7.4.112",
+      "link": "https://community.ui.com/releases/UniFi-Protect-Application-7-4-112/e65b9786-94a5-4a09-b679-595495f11987",
+      "published": "Wed, 02 Dec 2026 15:24:33 GMT",
+      "matches": [
+        "Fixed an issue where third-party cameras could lose audio after reconnecting.",
+        "Fixed an issue where event thumbnails could be missing for third-party cameras in some cases.",
+        "Fixed an issue where unsupported Shutter Exposure settings were displayed for third-party cameras paired with AI Port."
+      ]
+    },
     {
       "title": "UniFi Protect Application 7.3.70",
       "link": "https://community.ui.com/releases/UniFi-Protect-Application-7-3-70/7853e377-dc73-4c41-9278-8174f252e3d2",
