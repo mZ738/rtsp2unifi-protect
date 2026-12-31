@@ -151,3 +151,61 @@ test('enables TCP keepalive and disables Nagle on both legs', async (t) => {
     assert.ok(calls.keepAlive >= 2, `setKeepAlive called ${calls.keepAlive}x`);
     assert.ok(calls.noDelay >= 2, `setNoDelay called ${calls.noDelay}x`);
 });
+
+// Fetches `size` bytes from a target that closes as soon as it has answered, with a client that
+// starts reading only once the target is done (or, when the target is still held open, after a wait).
+async function fetchLate(size) {
+    let targetClosed;
+    const closed = new Promise((resolve) => (targetClosed = resolve));
+    const upstream = net.createServer((socket) => {
+        socket.on('close', () => targetClosed(true));
+        socket.on('error', () => {});
+        socket.end(Buffer.alloc(size, 1));
+    });
+    await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+    const listenPort = await freePort();
+
+    const proxy = new TcpProxy({
+        listenHost: '127.0.0.1',
+        listenPort,
+        targetHost: '127.0.0.1',
+        targetPort: upstream.address().port,
+        logger,
+    });
+
+    await proxy.listen();
+    try {
+        return await new Promise((resolve, reject) => {
+            let received = 0;
+            const socket = net.createConnection({ host: '127.0.0.1', port: listenPort });
+            socket.pause();
+            const wait = new Promise((done) => setTimeout(() => done(false), 50));
+            Promise.race([closed, wait]).then((targetClosedFirst) => {
+                socket.on('close', () => resolve({ received, targetClosedFirst }));
+                socket.resume();
+            });
+            socket.on('data', (chunk) => (received += chunk.length));
+            socket.on('error', reject);
+        });
+    } finally {
+        await proxy.close();
+        await new Promise((resolve) => upstream.close(resolve));
+    }
+}
+
+test('delivers the whole response when the target closes before the client has read it', async () => {
+    // A snapshot: the target answers and closes at once. What the kernel did not take from the proxy
+    // in one go is still queued in the proxy then. How much the kernel takes is not known, so find the
+    // first size that holds the target open (backpressure) and fetch the sizes just below it.
+    const coarse = 256 * 1024;
+    let held = coarse;
+    for (; held < 16 * 1024 * 1024; held += coarse) {
+        const { received, targetClosedFirst } = await fetchLate(held);
+        assert.equal(received, held);
+        if (!targetClosedFirst) break;
+    }
+    for (let size = Math.max(held - 2 * coarse, 8 * 1024); size < held; size += 8 * 1024) {
+        const { received } = await fetchLate(size);
+        assert.equal(received, size);
+    }
+});
