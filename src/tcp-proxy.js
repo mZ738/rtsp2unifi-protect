@@ -116,7 +116,13 @@ export class TcpProxy {
             client.on('error', onError);
             upstream.on('error', onError);
             client.on('close', teardown);
-            upstream.on('close', teardown);
+            // The target closing ends a response (a snapshot), but the last of it can still be
+            // queued for a slower client. Destroying the client here cut those responses short.
+            upstream.on('close', () => {
+                if (client.destroyed || !client.writableLength) return teardown();
+                client.once('finish', teardown);
+                client.end(); // a no-op when pipe() has ended it already
+            });
 
             client.pipe(upstream);
             upstream.pipe(client);

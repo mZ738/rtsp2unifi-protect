@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Releases are cut with `npm version <major|minor|patch>` and `git push --follow-tags`; the [Release workflow](.github/workflows/release.yml) then runs the tests, publishes the image to `ghcr.io/mz738/rtsp2unifi-protect` and creates the GitHub release.
 
+## [Unreleased]
+
+### Fixed
+
+- **Snapshots cut short:** when the camera closed the connection after answering, as it does after every HTTP snapshot, the forwarder dropped whatever it had not yet handed to the kernel for the NVR: up to 64 KB, the end of the picture. UniFi Protect then failed the snapshot and did not ask again for about a minute. The forwarder now sends what is queued before it closes the client. Seen with snapshots over about 100 KB while the same process was forwarding video.
+
 ## [2.2.2] - 2026-11-07
 
 ### Security
